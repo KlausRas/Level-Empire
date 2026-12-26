@@ -152,16 +152,24 @@ function migrateState(raw){
   try{s=raw?JSON.parse(raw):null;}catch(e){return fresh();}
   if(!s||typeof s!=='object')return fresh();
   const base=fresh();
-  base.results=s.results&&typeof s.results==='object'?s.results:{};
+  base.results={};
   base.cash=Number.isFinite(s.cash)?Math.max(0,s.cash):0;
   base.xp=Number.isFinite(s.xp)?Math.max(0,s.xp):0;
   base.rep=Number.isFinite(s.rep)?Math.max(0,Math.min(100,s.rep)):100;
   base.owned=Array.isArray(s.owned)?s.owned.filter(v=>Number.isInteger(v)&&goods.some((_,i)=>i===v)):[];
   base.policy=typeof s.policy==='string'?s.policy:'';
   base.selected=Number.isInteger(s.selected)&&s.selected>=0&&s.selected<cases.length?s.selected:0;
-  Object.keys(base.results).forEach(k=>{
-    if(!/^\d+$/.test(k)||Number(k)>=cases.length||typeof base.results[k]!=='object')delete base.results[k];
-  });
+  if(s.results&&typeof s.results==='object'&&!Array.isArray(s.results)){
+    Object.entries(s.results).forEach(([k,r])=>{
+      const validKey=/^\d+$/.test(k)&&Number(k)<cases.length;
+      const validResult=r&&typeof r==='object'&&!Array.isArray(r)&&
+        ['score','documentation','conversation','risk','legality'].every(key=>Number.isFinite(r[key])&&r[key]>=0&&r[key]<=100)&&
+        Number.isFinite(r.xp)&&r.xp>=0&&Number.isFinite(r.reward)&&r.reward>=0&&
+        (r.repDelta===2||r.repDelta===-8)&&Number.isInteger(r.choice)&&r.choice>=0&&r.choice<3&&
+        typeof r.note==='string'&&typeof r.correct==='boolean';
+      if(validKey&&validResult)base.results[k]=r;
+    });
+  }
   return base;
 }
 
@@ -189,7 +197,10 @@ if(typeof module!=='undefined')module.exports={cases,topics,goods,fresh,migrateS
 
 if(typeof window!=='undefined'){
   const $=id=>document.getElementById(id);
-  let state=migrateState(localStorage.getItem(KEY));
+  let savedProgress=null;
+  let loadFailed=false;
+  try{savedProgress=localStorage.getItem(KEY);}catch(e){loadFailed=true;}
+  let state=migrateState(savedProgress);
   let active=state.selected||0;
   let session;
   let finished=false;
@@ -199,7 +210,14 @@ if(typeof window!=='undefined'){
 
   function save(){
     state.selected=active;
-    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    try{
+      localStorage.setItem(KEY,JSON.stringify(state));
+      $('saveStatus').textContent='Fremskridt gemt lokalt.';
+      return true;
+    }catch(e){
+      $('saveStatus').textContent='Fremskridt kunne ikke gemmes lokalt i denne browser.';
+      return false;
+    }
   }
 
   function stats(){
@@ -286,10 +304,10 @@ if(typeof window!=='undefined'){
     if(!session.asked.has(j)){
       session.asked.add(j);
       session.timeline.push({title:q[0],text:'Q: '+q[1]+'\\nSvar: '+q[2]});
-      session.trust=Math.min(100,session.trust+(j===0?5:j===1?8:10));
+      session.trust=Math.min(100,session.trust+(j===0?5:10));
+      if(j>0)session.followUps++;
       if(j===2)session.riskDecisions++;
     }
-    session.trust=Math.max(0,session.trust+(j===1?2:0));
     updateMetrics();
     renderConversation();
     renderChoices();
@@ -326,7 +344,6 @@ if(typeof window!=='undefined'){
     const finding=button('Registrér oplysning som '+(['identitet','betaling','ejerskab','modstrid'][j%4]),()=>{
       session.findings.add(j);
       session.risk=Math.min(100,session.risk+(j===2?20:10));
-      if(j===2)session.followUps++;
       paper.classList.add('finding');
       renderCrosscheck();
       updateMetrics();
@@ -488,13 +505,19 @@ if(typeof window!=='undefined'){
     else matches.forEach(({t,i})=>button(t.title,()=>topic(i),$('bookTopics')));
   };
   $('policy').value=state.policy||'';
-  $('savePolicy').onclick=()=>{state.policy=$('policy').value;save();alert('Gemt lokalt. Ikke godkendt eller delt.');};
+  $('savePolicy').onclick=()=>{
+    state.policy=$('policy').value;
+    alert(save()?'Gemt lokalt. Ikke godkendt eller delt.':'Kunne ikke gemme lokalt i denne browser.');
+  };
   $('book').style.backgroundImage='url('+PHOTOS[2]+')';
   $('note').oninput=renderChoices;
   $('finish').onclick=()=>tab('results');
   $('reset').onclick=()=>{
     if(confirm('Slet alle resultater og kontorkøb?')){state=fresh();save();stats();renderResults();renderList();}
   };
+  $('saveStatus').textContent=loadFailed?
+    'Browserens lokale lager er utilgængeligt; fremskridt kan ikke gemmes.':
+    savedProgress?'Fremskridt indlæst fra denne browser.':'Fremskridt gemmes lokalt i denne browser.';
   stats();
   tab('missions');
 }

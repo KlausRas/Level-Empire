@@ -43,6 +43,8 @@ npm test
 npm run check
 ```
 
+GitHub Actions runs both commands on every push and pull request.
+
 ## Data og privatliv
 
 Fremdrift gemmes kun i browserens lokale `localStorage`. Intern proceduretekst sendes ikke til en server og bør kun bruges som udgangspunkt for godkendt kontormateriale.
