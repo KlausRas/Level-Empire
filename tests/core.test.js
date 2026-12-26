@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const core=require('../app.js');
+const {PHOTOS}=require('../photos.js');
 const {QUESTIONS}=require('../questions.js');
 
 test('40 active quiz questions have exactly one valid correct answer',()=>{
@@ -44,6 +45,17 @@ test('office levels follow XP thresholds',()=>{
   assert.equal(core.levelForXp(3000).name,'Partner');
   assert.equal(core.levelForXp(4999).name,'Partner');
   assert.equal(core.levelForXp(5000).name,'Managing Partner');
+  assert.deepEqual(core.LEVELS.map(level=>level.photo),[0,1,2,3,4]);
+  assert.deepEqual([0,500,1500,3000,5000].map(xp=>core.levelForXp(xp).photo),[0,1,2,3,4]);
+});
+
+test('a correct answer crossing an XP threshold selects the next office photo',()=>{
+  const state={...core.freshState(),xp:400};
+  const updated=core.answerQuestion(state,3,true);
+  const level=core.levelForXp(updated.xp);
+  assert.equal(updated.xp,500);
+  assert.equal(level.photo,1);
+  assert.equal(PHOTOS.officeLevels[level.photo],'assets/offices/office-level-2.jpg');
 });
 
 test('progress saves and restores safely and migrates old XP',()=>{
@@ -84,4 +96,17 @@ test('repository entry points and mobile UI exist',()=>{
   const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
   assert.match(css,/@media \(max-width:600px\)/);
   assert.match(css,/overflow-x:hidden/);
+});
+
+test('photographic assets are local JPEGs and available to GitHub Pages',()=>{
+  const root=path.resolve(__dirname,'..');
+  assert.equal(PHOTOS.officeLevels.length,5);
+  const photos=[...PHOTOS.officeLevels,PHOTOS.legalDocuments,PHOTOS.lawBook];
+  for(const photo of photos){
+    assert.equal(photo.startsWith('/'),false);
+    const bytes=fs.readFileSync(path.join(root,photo));
+    assert.deepEqual([...bytes.subarray(0,3)],[0xff,0xd8,0xff]);
+  }
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/id="bookImage"/);
 });
