@@ -7,7 +7,8 @@ LEGAL EMPIRE er en dansk, browserbaseret juridisk quiz. Spillet viser et fotorea
 - 40 juridiske spørgsmål fordelt på otte fagområder
 - Præcis ét korrekt svar pr. spørgsmål
 - 100 XP for korrekte svar; ingen XP-tab ved forkerte svar
-- Fem XP-niveauer fra Junioradvokat til Managing Partner med gradvist forbedret lys og farver i kontorfotoet
+- Fem XP-niveauer fra Junioradvokat til Managing Partner med hvert sit fotorealistiske kontorbillede
+- Automatisk skift til næste kontorfoto, når en XP-grænse for et nyt niveau nås
 - Kontorfotoet og lovbogsfotoet er lokale JPEG-aktiver, der indlæses fra repositoryets relative `assets/`-sti
 - Gylden lovbog med søgning og relevant kildehenvisning
 - Automatisk næste spørgsmål efter korrekt eller forkert svar
@@ -21,12 +22,13 @@ LEGAL EMPIRE er en dansk, browserbaseret juridisk quiz. Spillet viser et fotorea
 - `app.js` - spilmotor, kontorniveauer, lagring og lovbog
 - `questions.js` - separat vedligeholdelig spørgsmålsdatabase
 - `photos.js` - relative stier til projektets fotofiler
-- `assets/` - de historiske kontor-, dokument- og lovbogsfotos
+- `assets/` - kontor-, dokument- og lovbogsfotos
+- `assets/offices/` - kontorfotos til niveau 2-5
 - `tests/core.test.js` - automatiske funktionstests
 
 ## Fotostatus
 
-Git-historikken indeholder tre fotorealistiske JPEG-billeder: ét advokatkontor, juridiske dokumenter og en fysisk lovbog. Kontorfotoet bruges på alle fem niveauer, så quizzen altid viser et rigtigt kontor i stedet for en tom eller CSS-tegnet scene. Historikken indeholder ikke separate kontorfotos til de øvrige niveauer. De manglende aktiver er `assets/office-advokat.jpg`, `assets/office-senioradvokat.jpg`, `assets/office-partner.jpg` og `assets/office-managing-partner.jpg`; uden dem kan niveauerne ikke vise fem forskellige kontorer.
+Git-historikken indeholder ét kontorfoto, et foto af juridiske dokumenter og et foto af den fysiske lovbog. De fire yderligere kontorfotos er lagt i `assets/offices/`. `assets/office-junior.jpg` bruges fortsat til niveau 1; niveauerne 2-5 skifter til hvert sit foto, når spillerens XP når niveaets grænse.
 
 ## Brug
 
