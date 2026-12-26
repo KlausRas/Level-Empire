@@ -6,9 +6,11 @@ LEGAL EMPIRE er en dansk, browserbaseret juridisk quiz. Spillet viser et fotorea
 
 - 40 juridiske spørgsmål fordelt på otte fagområder
 - Præcis ét korrekt svar pr. spørgsmål
+- Svarmulighederne blandes, så det korrekte svar ikke altid står samme sted
 - 100 XP for korrekte svar; ingen XP-tab ved forkerte svar
 - Fem XP-niveauer fra Junioradvokat til Managing Partner med hvert sit fotorealistiske kontorbillede
 - Automatisk skift til næste kontorfoto, når en XP-grænse for et nyt niveau nås
+- Tydelig forfremmelsesmarkering, når en XP-grænse for et nyt niveau nås
 - Kontorfotoet og lovbogsfotoet er lokale JPEG-aktiver, der indlæses fra repositoryets relative `assets/`-sti
 - Gylden lovbog med søgning og relevant kildehenvisning
 - Automatisk næste spørgsmål efter korrekt eller forkert svar
@@ -55,4 +57,4 @@ Fremdrift gemmes kun i browserens lokale `localStorage`. Der er ingen server ell
 
 ## Juridisk kvalitetssikring
 
-Spørgsmålene er fagligt organiseret og indeholder kildehenvisninger, men prototypen skal juridisk kvalitetssikres af Advokatsamfundet eller kontorets fagansvarlige før obligatorisk medarbejderundervisning. Lovtekster og vejledninger skal udarbejdes og opdateres regelmæssigt.
+Spørgsmålene er fagligt organiseret og indeholder kildehenvisninger. De er gennemgået internt, men lovindhold og præcise henvisninger er ikke verificeret mod gældende primærkilder. Før obligatorisk medarbejderundervisning skal spørgsmålene kvalitetssikres af en dansk advokat eller anden fagansvarlig. PEP-regler, underretningspligt og undtagelser, reelle ejere i trusts samt hvidvasklovens anvendelse på konkrete advokatopgaver kræver særlig kontrol. Lovtekster og vejledninger skal udarbejdes og opdateres regelmæssigt.

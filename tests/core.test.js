@@ -27,6 +27,19 @@ test('correct answers give exactly 100 XP and improve office',()=>{
   assert.deepEqual(state.completed,[0]);
 });
 
+test('answer choices can place the correct answer in different positions',()=>{
+  const options=['First distractor','Correct answer','Second distractor'];
+  const correctPositions=[0,0.5,0.99].map(random=>
+    core.shuffleAnswers(options,1,()=>random)
+  );
+
+  assert.deepEqual(new Set(correctPositions.map(answer=>answer.correctIndex)),new Set([0,1,2]));
+  for(const answer of correctPositions){
+    assert.deepEqual([...answer.options].sort(),[...options].sort());
+    assert.equal(answer.options[answer.correctIndex],'Correct answer');
+  }
+});
+
 test('wrong answers preserve XP and office',()=>{
   let state={...core.freshState(),xp:1700,level:3,improvements:4};
   const updated=core.answerQuestion(state,7,false);

@@ -58,6 +58,18 @@ function answerQuestion(state,questionIndex,isCorrect){
   };
 }
 
+function shuffleAnswers(options,correctIndex,random=Math.random){
+  const shuffled=options.map((text,index)=>({text,index}));
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  return {
+    options:shuffled.map(answer=>answer.text),
+    correctIndex:shuffled.findIndex(answer=>answer.index===correctIndex)
+  };
+}
+
 function validateQuestions(questions){
   if(!Array.isArray(questions)||questions.length<40)return false;
   const ids=new Set();
@@ -79,7 +91,7 @@ function nextQuestionIndex(questions,completed,currentIndex,random=Math.random){
 }
 
 if(typeof module!=='undefined'){
-  module.exports={LEVELS,levelForXp,xpProgressInLevel,freshState,migrateState,answerQuestion,validateQuestions,nextQuestionIndex,SAVE_KEY,OLD_SAVE_KEY,SAVE_VERSION};
+  module.exports={LEVELS,levelForXp,xpProgressInLevel,freshState,migrateState,answerQuestion,shuffleAnswers,validateQuestions,nextQuestionIndex,SAVE_KEY,OLD_SAVE_KEY,SAVE_VERSION};
 }
 
 if(typeof window!=='undefined'){
@@ -90,6 +102,7 @@ if(typeof window!=='undefined'){
   try{raw=localStorage.getItem(SAVE_KEY);oldRaw=localStorage.getItem(OLD_SAVE_KEY);}catch(e){loadFailed=true;}
   let state=migrateState(raw,oldRaw);
   let currentIndex=-1;
+  let currentCorrectIndex=-1;
   let answered=false;
   let lastTrigger=null;
   let cycleTimer=null;
@@ -126,13 +139,15 @@ if(typeof window!=='undefined'){
     currentIndex=index;
     answered=false;
     const q=questions[index];
+    const shuffled=shuffleAnswers(q.options,q.correct);
+    currentCorrectIndex=shuffled.correctIndex;
     $('questionTopic').textContent=q.topic;
     $('questionCount').textContent=(state.completed.length+1)+' / '+questions.filter(x=>x.qualityStatus==='aktive').length;
     $('questionText').textContent=q.situation;
     $('feedback').classList.add('hide');
     $('feedback').replaceChildren();
     $('answers').replaceChildren();
-    q.options.forEach((text,i)=>{
+    shuffled.options.forEach((text,i)=>{
       const button=document.createElement('button');
       button.type='button';
       button.className='answer';
@@ -146,7 +161,7 @@ if(typeof window!=='undefined'){
     if(answered)return;
     answered=true;
     const q=questions[currentIndex];
-    const correct=optionIndex===q.correct;
+    const correct=optionIndex===currentCorrectIndex;
     const oldLevel=levelForXp(state.xp).index;
     state=answerQuestion(state,currentIndex,correct);
     state.completed=state.completed.includes(currentIndex)?state.completed:[...state.completed,currentIndex];
@@ -154,15 +169,26 @@ if(typeof window!=='undefined'){
 
     [...$('answers').children].forEach((button,i)=>{
       button.disabled=true;
-      if(i===q.correct)button.classList.add(correct?'correct':'revealCorrect');
+      if(i===currentCorrectIndex)button.classList.add(correct?'correct':'revealCorrect');
       if(i===optionIndex&&!correct)button.classList.add('incorrect');
     });
 
     const newLevel=levelForXp(state.xp).index;
-    const feedback=document.createElement('div');
-    feedback.innerHTML=(correct?'Godt svar — +100 XP. Kontoret forbedres.':'Ikke korrekt — XP er uændret. ')+'<br>'+q.explanation;
-    $('feedback').replaceChildren(feedback);
-    $('feedback').classList.remove('hide');
+    const feedback=$('feedback');
+    feedback.classList.toggle('promotionFeedback',newLevel>oldLevel);
+    if(newLevel>oldLevel){
+      const promotion=document.createElement('strong');
+      promotion.className='promotionBanner';
+      promotion.textContent='Forfremmelse! Du er nu '+levelForXp(state.xp).name+'.';
+      feedback.append(promotion);
+    }
+    const result=document.createElement('span');
+    result.textContent=correct?'Godt svar — +100 XP. Kontoret forbedres.':'Ikke korrekt — XP er uændret.';
+    feedback.append(result,document.createElement('br'));
+    const explanation=document.createElement('span');
+    explanation.textContent=q.explanation;
+    feedback.append(explanation);
+    feedback.classList.remove('hide');
     renderOffice(oldLevel!==newLevel||correct);
 
     cycleTimer=setTimeout(()=>{
