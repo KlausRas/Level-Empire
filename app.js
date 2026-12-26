@@ -105,7 +105,6 @@ if(typeof window!=='undefined'){
   let currentCorrectIndex=-1;
   let answered=false;
   let lastTrigger=null;
-  let cycleTimer=null;
 
   function save(){
     state.level=levelForXp(state.xp).index;
@@ -134,7 +133,6 @@ if(typeof window!=='undefined'){
   }
 
   function showQuestion(index){
-    clearTimeout(cycleTimer);
     if(index<0||!questions[index])return;
     currentIndex=index;
     answered=false;
@@ -143,9 +141,12 @@ if(typeof window!=='undefined'){
     currentCorrectIndex=shuffled.correctIndex;
     $('questionTopic').textContent=q.topic;
     $('questionCount').textContent=(state.completed.length+1)+' / '+questions.filter(x=>x.qualityStatus==='aktive').length;
-    $('questionText').textContent=q.situation;
+    const situation=q.situation.trim();
+    $('questionText').textContent=situation.endsWith('?')?situation:situation.replace(/\.$/,'')+' Hvad bør du gøre?';
     $('feedback').classList.add('hide');
     $('feedback').replaceChildren();
+    $('continueButton').classList.add('hide');
+    $('continueButton').disabled=false;
     $('answers').replaceChildren();
     shuffled.options.forEach((text,i)=>{
       const button=document.createElement('button');
@@ -177,10 +178,7 @@ if(typeof window!=='undefined'){
     const feedback=$('feedback');
     feedback.classList.toggle('promotionFeedback',newLevel>oldLevel);
     if(newLevel>oldLevel){
-      const promotion=document.createElement('strong');
-      promotion.className='promotionBanner';
-      promotion.textContent='Forfremmelse! Du er nu '+levelForXp(state.xp).name+'.';
-      feedback.append(promotion);
+      $('promotionMessage').textContent='Du er nu '+levelForXp(state.xp).name+'. Dit kontor har fået et nyt udtryk.';
     }
     const result=document.createElement('span');
     result.textContent=correct?'Godt svar — +100 XP. Kontoret forbedres.':'Ikke korrekt — XP er uændret.';
@@ -190,12 +188,29 @@ if(typeof window!=='undefined'){
     feedback.append(explanation);
     feedback.classList.remove('hide');
     renderOffice(oldLevel!==newLevel||correct);
+    $('continueButton').classList.remove('hide');
+    $('continueButton').disabled=newLevel>oldLevel;
+    if(newLevel>oldLevel){
+      $('promotionOverlay').classList.remove('hide');
+      $('office').inert=true;
+      $('dismissPromotion').focus();
+    }else{
+      $('continueButton').focus();
+    }
+  }
 
-    cycleTimer=setTimeout(()=>{
-      const next=nextQuestionIndex(questions,state.completed,currentIndex);
-      if(next>=0)showQuestion(next);
-      else showQuestion(questions.findIndex(q=>q.qualityStatus==='aktive'));
-    },correct?3000:4000);
+  function continueToNextQuestion(){
+    if(!answered||$('continueButton').disabled)return;
+    const next=nextQuestionIndex(questions,state.completed,currentIndex);
+    if(next>=0)showQuestion(next);
+    else showQuestion(questions.findIndex(q=>q.qualityStatus==='aktive'));
+  }
+
+  function dismissPromotion(){
+    $('promotionOverlay').classList.add('hide');
+    $('office').inert=false;
+    $('continueButton').disabled=false;
+    $('continueButton').focus();
   }
 
   function openBook(){
@@ -244,6 +259,14 @@ if(typeof window!=='undefined'){
 
   $('bookButton').onclick=openBook;
   $('closeBook').onclick=closeBook;
+  $('continueButton').onclick=continueToNextQuestion;
+  $('dismissPromotion').onclick=dismissPromotion;
+  $('promotionOverlay').onkeydown=e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      $('dismissPromotion').focus();
+    }
+  };
   $('bookOverlay').onkeydown=e=>{if(e.key==='Escape')closeBook();};
   $('lawSearch').oninput=()=>renderTopics($('lawSearch').value.trim());
   renderOffice();

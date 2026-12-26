@@ -34,6 +34,7 @@
         <h1 id="questionText"></h1>
         <div class="answers" id="answers"></div>
         <div class="feedback hide" id="feedback"></div>
+        <button class="continueButton hide" id="continueButton" type="button">Fortsæt til næste spørgsmål</button>
       </article>
     </section>
   </main>
@@ -55,6 +56,15 @@
         <p id="bookSummary"></p>
         <p class="lawSource" id="bookSource"></p>
       </article>
+    </section>
+  </div>
+
+  <div class="promotionOverlay hide" id="promotionOverlay" role="dialog" aria-modal="true" aria-labelledby="promotionTitle" aria-describedby="promotionMessage">
+    <section class="promotionDialog">
+      <span class="promotionIcon" aria-hidden="true">★</span>
+      <h2 id="promotionTitle">Du er rykket op i niveau!</h2>
+      <p id="promotionMessage"></p>
+      <button id="dismissPromotion" type="button">Se forklaringen</button>
     </section>
   </div>
 
