@@ -5,9 +5,9 @@ const SAVE_VERSION=6;
 const LEVELS=[
   {name:'Junioradvokat',min:0,max:499,photo:0},
   {name:'Advokat',min:500,max:1499,photo:0},
-  {name:'Senioradvokat',min:1500,max:2999,photo:1},
-  {name:'Partner',min:3000,max:4999,photo:1},
-  {name:'Managing Partner',min:5000,max:Infinity,photo:2}
+  {name:'Senioradvokat',min:1500,max:2999,photo:0},
+  {name:'Partner',min:3000,max:4999,photo:0},
+  {name:'Managing Partner',min:5000,max:Infinity,photo:0}
 ];
 
 function levelForXp(xp){
@@ -103,10 +103,14 @@ if(typeof window!=='undefined'){
     const level=levelForXp(state.xp);
     const office=$('office');
     office.className='office level-'+level.index+(animate?' levelChange':'');
+    office.style.setProperty('--office-brightness-boost',(Math.min(state.improvements,5)*0.045).toFixed(3));
     $('levelName').textContent=level.name;
     $('xpValue').textContent=state.xp+' XP';
     $('xpProgress').style.width=xpProgressInLevel(state.xp)+'%';
-    if(typeof PHOTOS!=='undefined'&&PHOTOS[level.photo])$('officeImage').src=PHOTOS[level.photo];
+    if(typeof PHOTOS!=='undefined'&&PHOTOS[level.photo]){
+      $('officeImage').src=PHOTOS[level.photo];
+      $('bookImage').src=PHOTOS[2];
+    }
     if(animate){
       setTimeout(()=>{
         office.classList.remove('levelChange');

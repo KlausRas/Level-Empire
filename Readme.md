@@ -7,8 +7,8 @@ LEGAL EMPIRE er en dansk, browserbaseret juridisk quiz. Spillet viser et fotorea
 - 40 juridiske spørgsmål fordelt på otte fagområder
 - Præcis ét korrekt svar pr. spørgsmål
 - 100 XP for korrekte svar; ingen XP-tab ved forkerte svar
-- Fem kontorniveauer fra Junioradvokat til Managing Partner
-- Automatisk kontorforbedring ved XP-opnåelse
+- Fem XP-niveauer fra Junioradvokat til Managing Partner med gradvist forbedret lys og farver i kontorfotoet
+- Kontorfotoet og lovbogsfotoet er lokale JPEG-aktiver, der indlæses fra repositoryets relative `assets/`-sti
 - Gylden lovbog med søgning og relevant kildehenvisning
 - Automatisk næste spørgsmål efter korrekt eller forkert svar
 - Lokal fremskridtslagring med migration af 5.2-data
@@ -20,8 +20,13 @@ LEGAL EMPIRE er en dansk, browserbaseret juridisk quiz. Spillet viser et fotorea
 - `styles.css` - layout, fotorealistisk scene og responsivt mobiludseende
 - `app.js` - spilmotor, kontorniveauer, lagring og lovbog
 - `questions.js` - separat vedligeholdelig spørgsmålsdatabase
-- `photos.js` - eksisterende indlejrede fotobilleder
+- `photos.js` - relative stier til projektets fotofiler
+- `assets/` - de historiske kontor-, dokument- og lovbogsfotos
 - `tests/core.test.js` - automatiske funktionstests
+
+## Fotostatus
+
+Git-historikken indeholder tre fotorealistiske JPEG-billeder: ét advokatkontor, juridiske dokumenter og en fysisk lovbog. Kontorfotoet bruges på alle fem niveauer, så quizzen altid viser et rigtigt kontor i stedet for en tom eller CSS-tegnet scene. Historikken indeholder ikke separate kontorfotos til de øvrige niveauer. De manglende aktiver er `assets/office-advokat.jpg`, `assets/office-senioradvokat.jpg`, `assets/office-partner.jpg` og `assets/office-managing-partner.jpg`; uden dem kan niveauerne ikke vise fem forskellige kontorer.
 
 ## Brug
 
