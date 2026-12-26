@@ -1,34 +1,31 @@
-# LEGAL EMPIRE
+# LEGAL EMPIRE 6.0
 
-## The Money Laundering Files
+LEGAL EMPIRE er en dansk, browserbaseret juridisk quiz. Spillet viser et fotorealistisk advokatkontor og begrænser hver runde til ét spørgsmål og ét svar.
 
-LEGAL EMPIRE er en dansk, browserbaseret advokatsimulator, der kombinerer otte juridiske missioner, klientsamtaler, dokumentundersøgelser, undervisning i hvidvaskret og advokatetik.
+## Version 6.0
 
-## Version 5.2
-
-- Otte selvstændige missioner i valgfri rækkefølge
-- Fotorealistiske kontormiljøer og bevaret gylden lovbog
-- Klientsamtaler opdelt i fakta, dokumentation og risikohåndtering
-- Klienttillid, risikoforståelse og samtaletidslinje
-- Aktive dokumentvisninger med metadata og registrerede oplysninger
-- Krydskontrol mellem bilag og centrale forhold
-- Flerdimensional missionsbedømmelse
-- Lovbogssøgning, kilde- og versionsoplysninger samt træningsquizzer
-- Kontorets interne procedurer gemt lokalt
-- XP, karriere, honorarer, omdømme og kontorkøb
-- Lokal lagring med migrations- og valideringslogik
+- 40 juridiske spørgsmål fordelt på otte fagområder
+- Præcis ét korrekt svar pr. spørgsmål
+- 100 XP for korrekte svar; ingen XP-tab ved forkerte svar
+- Fem kontorniveauer fra Junioradvokat til Managing Partner
+- Automatisk kontorforbedring ved XP-opnåelse
+- Gylden lovbog med søgning og relevant kildehenvisning
+- Automatisk næste spørgsmål efter korrekt eller forkert svar
+- Lokal fremskridtslagring med migration af 5.2-data
+- Ingen missionsfaner, dokumentundersøgelser, køb eller flerstegssvar
 
 ## Filstruktur
 
 - `index.html` - brugerfladens semantiske HTML
-- `styles.css` - layout, responsivt design og animationer
-- `app.js` - missionsdata, spilmotor, bedømmelse og lovbog
-- `photos.js` - de eksisterende indlejrede fotobilleder
+- `styles.css` - layout, fotorealistisk scene og responsivt mobiludseende
+- `app.js` - spilmotor, kontorniveauer, lagring og lovbog
+- `questions.js` - separat vedligeholdelig spørgsmålsdatabase
+- `photos.js` - eksisterende indlejrede fotobilleder
 - `tests/core.test.js` - automatiske funktionstests
 
 ## Brug
 
-Åbn `index.html` direkte i en moderne browser eller servere repository-mappen via en lokal statisk server.
+Åbn `index.html` direkte i en moderne browser eller server repository-mappen via en lokal statisk server:
 
 ```bash
 python3 -m http.server 4173
@@ -43,12 +40,12 @@ npm test
 npm run check
 ```
 
-GitHub Actions runs both commands on every push and pull request.
+GitHub Actions skal køre begge kommandoer for push og pull requests.
 
 ## Data og privatliv
 
-Fremdrift gemmes kun i browserens lokale `localStorage`. Intern proceduretekst sendes ikke til en server og bør kun bruges som udgangspunkt for godkendt kontormateriale.
+Fremdrift gemmes kun i browserens lokale `localStorage`. Der er ingen server eller central lagring.
 
-## Juridisk status
+## Juridisk kvalitetssikring
 
-Prototypen er fiktiv undervisning og skal ikke bruges som juridisk rådgivning eller som alene grundlag for interne procedurer. Lovtekster, AER og kontorregler skal kvalitetssikres og opdateres regelmæssigt før obligatorisk medarbejderundervisning.
+Spørgsmålene er fagligt organiseret og indeholder kildehenvisninger, men prototypen skal juridisk kvalitetssikres af Advokatsamfundet eller kontorets fagansvarlige før obligatorisk medarbejderundervisning. Lovtekster og vejledninger skal udarbejdes og opdateres regelmæssigt.

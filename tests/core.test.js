@@ -3,77 +3,85 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const core=require('../app.js');
+const {QUESTIONS}=require('../questions.js');
 
-test('all eight missions have complete data',()=>{
-  assert.equal(core.validateCases(),true);
-  assert.equal(core.cases.length,8);
-  for(const c of core.cases){
-    assert.ok(c.title);
-    assert.ok(c.story);
-    assert.equal(c.questions.length,3);
-    assert.equal(c.documents.length,3);
-    assert.equal(c.opts.length,3);
-    assert.ok(c.crosschecks.length>=3);
+test('40 active quiz questions have exactly one valid correct answer',()=>{
+  assert.equal(core.validateQuestions(QUESTIONS),true);
+  assert.equal(QUESTIONS.length,40);
+  const topics=[...new Set(QUESTIONS.map(q=>q.topic))];
+  assert.equal(topics.length,8);
+  for(const q of QUESTIONS){
+    assert.equal(q.options.length>=3&&q.options.length<=5,true);
+    assert.equal(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.options.length,true);
   }
 });
 
-test('fresh state and save migration are safe',()=>{
-  const fresh=core.fresh();
-  assert.equal(fresh.version,core.SAVE_VERSION);
-  assert.deepEqual(fresh.results,{});
-  assert.equal(core.migrateState('not-json').version,core.SAVE_VERSION);
-  const migrated=core.migrateState(JSON.stringify({cash:-20,xp:'bad',rep:500,owned:[0,99,'2'],selected:99,results:{}}));
-  assert.equal(migrated.cash,0);
-  assert.equal(migrated.xp,0);
-  assert.equal(migrated.rep,100);
-  assert.deepEqual(migrated.owned,[0]);
-  assert.equal(migrated.selected,0);
+test('correct answers give exactly 100 XP and improve office',()=>{
+  let state=core.freshState();
+  state=core.answerQuestion(state,0,true);
+  assert.equal(state.xp,100);
+  assert.equal(state.correctCount,1);
+  assert.equal(state.improvements,1);
+  assert.equal(state.improvedOnce,true);
+  assert.deepEqual(state.completed,[0]);
 });
 
-test('legal and deficient outcomes are scored differently',()=>{
-  const c=core.cases[0];
-  const strong=core.scoreMission(c,{asked:[0,1,2],opened:[0,1,2],findings:[0,1,2],followUps:1,riskDecisions:1,note:'Jeg har fundet en tredjepartsbetaling og manglende ejeroplysninger. Næste skridt er at indhente aftale og ejerkæde.',choice:1});
-  const weak=core.scoreMission(c,{asked:[0],opened:[0],findings:[0],followUps:0,riskDecisions:0,note:'Gennemfør.',choice:0});
-  assert.ok(strong.score>weak.score);
-  assert.ok(strong.legality>weak.legality);
-  assert.ok(strong.documentation>weak.documentation);
+test('wrong answers preserve XP and office',()=>{
+  let state={...core.freshState(),xp:1700,level:3,improvements:4};
+  const updated=core.answerQuestion(state,7,false);
+  assert.equal(updated.xp,1700);
+  assert.equal(updated.level,3);
+  assert.equal(updated.improvements,4);
 });
 
-test('correct and incorrect full investigations receive exact scores',()=>{
-  for(const c of core.cases){
-    const actions={asked:[0,1,2],opened:[0,1,2],findings:[0,1,2],followUps:2,riskDecisions:1,note:'x'.repeat(40),choice:c.correct};
-    assert.deepEqual(core.scoreMission(c,actions),{
-      score:100,documentation:100,conversation:100,risk:100,legality:100,
-      xp:250,reward:c.reward,repDelta:2
-    });
-
-    const incorrect=core.scoreMission(c,{...actions,choice:(c.correct+1)%3});
-    assert.equal(incorrect.score,81);
-    assert.equal(incorrect.legality,35);
-    assert.equal(incorrect.xp,217);
-    assert.equal(incorrect.reward,Math.round(c.reward*.25));
-    assert.equal(incorrect.repDelta,-8);
-  }
+test('office levels follow XP thresholds',()=>{
+  assert.equal(core.levelForXp(0).name,'Junioradvokat');
+  assert.equal(core.levelForXp(499).name,'Junioradvokat');
+  assert.equal(core.levelForXp(500).name,'Advokat');
+  assert.equal(core.levelForXp(1499).name,'Advokat');
+  assert.equal(core.levelForXp(1500).name,'Senioradvokat');
+  assert.equal(core.levelForXp(2999).name,'Senioradvokat');
+  assert.equal(core.levelForXp(3000).name,'Partner');
+  assert.equal(core.levelForXp(4999).name,'Partner');
+  assert.equal(core.levelForXp(5000).name,'Managing Partner');
 });
 
-test('save migration discards malformed mission results',()=>{
-  const valid={score:80,documentation:90,conversation:70,risk:60,legality:100,xp:215,reward:1600,repDelta:2,choice:1,note:'Vurdering',correct:true};
-  const migrated=core.migrateState(JSON.stringify({
-    results:{0:valid,1:{score:'80'},8:valid,invalid:valid},
-    cash:100,xp:215,rep:100,owned:[],selected:0
-  }));
-  assert.deepEqual(migrated.results,{0:valid});
+test('progress saves and restores safely and migrates old XP',()=>{
+  const saved={...core.freshState(),xp:1450,completed:[0,1,2],correctCount:3,improvements:3};
+  const restored=core.migrateState(JSON.stringify(saved),null);
+  assert.equal(restored.xp,1450);
+  assert.deepEqual(restored.completed,[0,1,2]);
+  assert.equal(restored.correctCount,3);
+  assert.equal(restored.improvements,3);
+  assert.equal(restored.level,2);
+
+  const old=core.migrateState(null,JSON.stringify({xp:725}));
+  assert.equal(old.xp,725);
+  assert.equal(old.level,2);
+  assert.equal(core.migrateState('bad json',null).xp,0);
 });
 
-test('repository entry points exist',()=>{
+test('question navigation advances to an unanswered active question',()=>{
+  let index=core.nextQuestionIndex(QUESTIONS,[0,1,2,3,4],0,()=>0);
+  assert.equal(index>=0&&index<QUESTIONS.length,true);
+  assert.notEqual(index,0);
+  assert.equal(QUESTIONS[index].qualityStatus,'aktive');
+  assert.equal([0,1,2,3,4].includes(index),false);
+});
+
+test('repository entry points and mobile UI exist',()=>{
   const root=path.resolve(__dirname,'..');
   assert.ok(fs.existsSync(path.join(root,'index.html')));
   assert.ok(fs.existsSync(path.join(root,'styles.css')));
   assert.ok(fs.existsSync(path.join(root,'app.js')));
   assert.ok(fs.existsSync(path.join(root,'photos.js')));
+  assert.ok(fs.existsSync(path.join(root,'questions.js')));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   assert.match(html,/styles\.css/);
   assert.match(html,/app\.js/);
   assert.match(html,/lawSearch/);
-  assert.match(html,/crosscheck/);
+  assert.match(html,/quizPanel/);
+  const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+  assert.match(css,/@media \(max-width:600px\)/);
+  assert.match(css,/overflow-x:hidden/);
 });
