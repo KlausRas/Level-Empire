@@ -2,126 +2,65 @@
 <html lang="da">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101c29">
-  <meta name="description" content="LEGAL EMPIRE - dansk juridisk advokatsimulator">
-  <title>LEGAL EMPIRE 5.2 · Otte missioner</title>
+  <meta name="description" content="LEGAL EMPIRE 6.0 - fotorealistisk juridisk quiz">
+  <title>LEGAL EMPIRE 6.0</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app">
-    <header>
-      <h1>⚖ LEGAL EMPIRE 5.2</h1>
-      <div class="sub">THE MONEY LAUNDERING FILES · OTTE SELVSTÆNDIGE MISSIONER</div>
-      <div class="stats" aria-label="Spillerstatus">
-        <span id="rank">Stud.jur.</span>
-        <span id="xp">0 XP</span>
-        <span id="cash">0 kr.</span>
-        <span id="rep">Omdømme 100</span>
-        <span id="done">0/8 gennemført</span>
+  <main id="app">
+    <section class="office" id="office" aria-label="Fotorealistisk advokatkontor">
+      <img id="officeImage" alt="Fotorealistisk advokatkontor">
+      <div class="officeShade"></div>
+      <header class="gameHeader">
+        <div>
+          <span class="brand">LEGAL EMPIRE</span>
+          <strong id="levelName">Junioradvokat</strong>
+        </div>
+        <div class="xpBlock"><span id="xpValue">0 XP</span><span class="xpTrack"><i id="xpProgress"></i></span></div>
+      </header>
+
+      <button id="bookButton" class="goldenBook" type="button" aria-label="Åbn den gyldne lovbog">
+        <span class="goldenSymbol">§</span>
+      </button>
+
+      <article class="quizPanel" id="quizPanel" aria-live="polite">
+        <div class="quizTop">
+          <span class="topic" id="questionTopic"></span>
+          <span class="questionCount" id="questionCount"></span>
+        </div>
+        <h1 id="questionText"></h1>
+        <div class="answers" id="answers"></div>
+        <div class="feedback hide" id="feedback"></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="bookOverlay hide" id="bookOverlay" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+    <section class="lawBook">
+      <button class="closeBook" id="closeBook" type="button" aria-label="Luk lovbogen">Luk</button>
+      <div class="bookHeader">
+        <span class="bookMark">§</span>
+        <div>
+          <p>Den gyldne lovbog</p>
+          <h2 id="bookTitle"></h2>
+        </div>
       </div>
-      <p id="saveStatus" class="tiny" aria-live="polite"></p>
-    </header>
-
-    <div class="stage">
-      <img id="scene" alt="Fotorealistisk advokatkontor">
-      <button id="book" class="book" aria-label="Åbn den gyldne lovbog" title="Åbn lovbogen"></button>
-    </div>
-
-    <nav aria-label="Hovednavigation">
-      <button type="button" data-tab="missions" class="selected" aria-pressed="true">Missioner</button>
-      <button type="button" data-tab="case" aria-pressed="false">Aktuel sag</button>
-      <button type="button" data-tab="results" aria-pressed="false">Resultater</button>
-      <button type="button" data-tab="shop" aria-pressed="false">Kontor</button>
-      <button type="button" id="booknav">§ Lovbog</button>
-    </nav>
-
-    <main>
-      <section id="missions">
-        <h2>Vælg en mission</h2>
-        <p>Otte forskellige sager. Hver mission afsluttes med sin egen faglige vurdering.</p>
-        <div class="missions" id="missionList"></div>
-      </section>
-
-      <section id="case" class="hide">
-        <h2 id="caseTitle"></h2>
-        <p id="caseStory"></p>
-
-        <div class="metrics panel">
-          <span>Klienttillid <strong id="trust">50</strong></span>
-          <span>Risikoforståelse <strong id="risk">10</strong></span>
-          <span>Dokumentfund <strong id="findingCount">0</strong></span>
-        </div>
-
-        <div class="panel">
-          <h3>1. Klientsamtale</h3>
-          <p class="tiny">Samtalerne opdeles i faktauopklaring, dokumentindhentelse og risikohåndtering.</p>
-          <div class="stack" id="questions"></div>
-          <div id="conversation" class="timeline" aria-live="polite"></div>
-        </div>
-
-        <div class="panel">
-          <h3>2. Sagsakter og krydskontrol</h3>
-          <div class="stack" id="documents"></div>
-          <div id="docText"></div>
-          <div id="crosscheck" class="crosscheck"></div>
-        </div>
-
-        <div class="panel">
-          <h3>3. Din vurdering</h3>
-          <label for="note">Beskriv fakta, mangler, modstrid og næste skridt</label>
-          <textarea id="note" placeholder="Hvad har du konstateret? Hvilken handling anbefaler du?"></textarea>
-          <h3>4. Beslutning</h3>
-          <div class="stack" id="choices"></div>
-          <p class="tiny" id="ready"></p>
-          <div class="msg hide" id="decisionFeedback" aria-live="polite"></div>
-          <button type="button" class="gold hide" id="finish">Se missionsresultat →</button>
-        </div>
-      </section>
-
-      <section id="results" class="hide">
-        <h2>Dine missionsresultater</h2>
-        <div id="resultsList"></div>
-        <button type="button" id="reset">Nulstil alle resultater</button>
-      </section>
-
-      <section id="shop" class="hide">
-        <h2>Dit advokatkontor</h2>
-        <p>Brug fiktive honorarer på forbedringer. Køb registreres lokalt.</p>
-        <div id="shopList" class="stack"></div>
-      </section>
-
-      <p class="tiny disclaimer">Fiktive undervisningssager. Reglerne er forenklet og kræver juridisk kvalitetssikring før medarbejderbrug. Lokal lagring er ikke et centralt uddannelsesbevis. Visuals in this file were generated with Microsoft Copilot.</p>
-    </main>
+      <label for="lawSearch">Søg i juridisk hjælp</label>
+      <input id="lawSearch" type="search" autocomplete="off" placeholder="Emne eller begreb">
+      <nav class="lawTopics" id="lawTopics" aria-label="Lovbogens emner"></nav>
+      <article class="lawPage" id="lawPage">
+        <p id="bookSummary"></p>
+        <p class="lawSource" id="bookSource"></p>
+      </article>
+    </section>
   </div>
 
-  <div class="overlay hide" id="bookOverlay" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
-    <div class="modal">
-      <button type="button" id="closeBook">Luk lovbogen ✕</button>
-      <h2>§ Den gyldne lovbog</h2>
-      <label for="lawSearch">Søg i regler og begreber</label>
-      <input id="lawSearch" type="search" placeholder="Eksempel: PEP, reelle ejere, interessekonflikt">
-      <div class="stack" id="bookTopics"></div>
-      <div class="page">
-        <h3 id="bookTitle"></h3>
-        <p id="bookText"></p>
-        <p id="bookExample"></p>
-        <p id="bookRef"></p>
-        <a id="bookLink" target="_blank" rel="noopener noreferrer">Officiel kilde ↗</a>
-      </div>
-      <div class="quiz" id="lawQuiz"></div>
-      <h3>Kontorets egne procedurer</h3>
-      <p class="tiny">Indsæt kun godkendt materiale. Tomt som standard, ikke fælles eller autoriseret.</p>
-      <textarea id="policy" placeholder="Indsæt godkendt intern proceduretekst..."></textarea>
-      <button type="button" id="savePolicy">Gem lokalt</button>
-    </div>
-  </div>
-
-  <div class="overlay hide" id="flipOverlay" aria-hidden="true">
-    <div class="flip"><div class="left"></div><div class="right"></div><div class="turn"></div></div>
-  </div>
-
+  <div class="pageFlip hide" id="pageFlip" aria-hidden="true"><div></div></div>
   <script src="photos.js"></script>
+  <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
