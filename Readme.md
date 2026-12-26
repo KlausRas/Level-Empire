@@ -1,52 +1,52 @@
-# ⚖️ LEGAL EMPIRE
+# LEGAL EMPIRE
 
 ## The Money Laundering Files
 
-LEGAL EMPIRE er en fotorealistisk advokatsimulator, der kombinerer spil, karriereudvikling og juridisk undervisning.
+LEGAL EMPIRE er en dansk, browserbaseret advokatsimulator, der kombinerer otte juridiske missioner, klientsamtaler, dokumentundersøgelser, undervisning i hvidvaskret og advokatetik.
 
-Formålet er at gøre undervisning i hvidvaskregler og advokatetik mere interaktiv og engagerende.
+## Version 5.2
 
-## 🎮 Spillets funktioner
+- Otte selvstændige missioner i valgfri rækkefølge
+- Fotorealistiske kontormiljøer og bevaret gylden lovbog
+- Klientsamtaler opdelt i fakta, dokumentation og risikohåndtering
+- Klienttillid, risikoforståelse og samtaletidslinje
+- Aktive dokumentvisninger med metadata og registrerede oplysninger
+- Krydskontrol mellem bilag og centrale forhold
+- Flerdimensional missionsbedømmelse
+- Lovbogssøgning, kilde- og versionsoplysninger samt træningsquizzer
+- Kontorets interne procedurer gemt lokalt
+- XP, karriere, honorarer, omdømme og kontorkøb
+- Lokal lagring med migrations- og valideringslogik
 
-- Otte selvstændige juridiske missioner
-- Interaktive klientsamtaler
-- Dokumentundersøgelser
-- Juridiske beslutninger
-- Individuelle missionsresultater
-- XP og karriereudvikling
-- Honorarer og kontorbutik
-- Fotorealistisk advokatkontor
+## Filstruktur
 
-## 📕 Den gyldne lovbog
+- `index.html` - brugerfladens semantiske HTML
+- `styles.css` - layout, responsivt design og animationer
+- `app.js` - missionsdata, spilmotor, bedømmelse og lovbog
+- `photos.js` - de eksisterende indlejrede fotobilleder
+- `tests/core.test.js` - automatiske funktionstests
 
-En interaktiv lovbog med:
+## Brug
 
-- Hvidvaskloven
-- Advokatetiske regler (AER)
-- Praktiske eksempler
-- Juridiske forklaringer
-- Kontorets interne procedurer
+Åbn `index.html` direkte i en moderne browser eller servere repository-mappen via en lokal statisk server.
 
-## 🏆 Karriere
+```bash
+python3 -m http.server 4173
+```
 
-Spilleren starter som stud.jur. og kan avancere gennem fem niveauer.
+Åbn derefter `http://localhost:4173`.
 
-## 🚀 Udvikling
+## Tests
 
-Aktuel version: 5.1
+```bash
+npm test
+npm run check
+```
 
-Næste version: 5.2
+## Data og privatliv
 
-Planlagte forbedringer:
-- Intelligent missionsbedømmelse
-- Bedre juridiske sagsnotater
-- Mere realistiske klientreaktioner
-- Automatiserede funktionstests
+Fremdrift gemmes kun i browserens lokale `localStorage`. Intern proceduretekst sendes ikke til en server og bør kun bruges som udgangspunkt for godkendt kontormateriale.
 
-## ⚠️ Status
+## Juridisk status
 
-LEGAL EMPIRE er en prototype.
-
-Det juridiske indhold skal kvalitetssikres, før spillet anvendes til obligatorisk medarbejderundervisning.
-
-Projektet udvikles som et privat GitHub-repository.
+Prototypen er fiktiv undervisning og skal ikke bruges som juridisk rådgivning eller som alene grundlag for interne procedurer. Lovtekster, AER og kontorregler skal kvalitetssikres og opdateres regelmæssigt før obligatorisk medarbejderundervisning.
