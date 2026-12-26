@@ -107,7 +107,11 @@ test('repository entry points and mobile UI exist',()=>{
   assert.match(html,/lawSearch/);
   assert.match(html,/quizPanel/);
   assert.match(html,/id="continueButton"/);
+  assert.match(html,/id="resetProgress"[^>]*aria-label="Nulstil spillet og start forfra"/);
+  assert.match(html,/Start forfra/);
+  assert.match(html,/aria-hidden="true">↻<\/span>/);
   assert.match(html,/id="promotionOverlay"[^>]*role="dialog"[^>]*aria-modal="true"/);
+  assert.match(html,/Mod nye højder ->/);
   const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
   assert.match(css,/@media \(max-width:600px\)/);
   assert.match(css,/overflow-x:hidden/);

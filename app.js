@@ -213,6 +213,26 @@ if(typeof window!=='undefined'){
     $('continueButton').focus();
   }
 
+  function resetProgress(){
+    if(!window.confirm('Vil du nulstille XP, niveau, kontor og gennemførte spørgsmål?'))return;
+    try{
+      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem(OLD_SAVE_KEY);
+    }catch(e){
+      loadFailed=true;
+    }
+    state=freshState();
+    save();
+    currentIndex=-1;
+    currentCorrectIndex=-1;
+    answered=false;
+    $('promotionOverlay').classList.add('hide');
+    $('office').inert=false;
+    $('continueButton').disabled=false;
+    renderOffice();
+    showQuestion(0);
+  }
+
   function openBook(){
     lastTrigger=document.activeElement;
     $('pageFlip').classList.remove('hide');
@@ -261,6 +281,7 @@ if(typeof window!=='undefined'){
   $('closeBook').onclick=closeBook;
   $('continueButton').onclick=continueToNextQuestion;
   $('dismissPromotion').onclick=dismissPromotion;
+  $('resetProgress').onclick=resetProgress;
   $('promotionOverlay').onkeydown=e=>{
     if(e.key==='Tab'){
       e.preventDefault();

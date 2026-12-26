@@ -18,6 +18,10 @@ button,input { font:inherit; }
 .brand { color:var(--gold); font-size:clamp(11px,1.7vw,15px); letter-spacing:.24em; }
 #levelName { margin-top:2px; font-size:clamp(13px,2vw,18px); }
 .xpBlock { display:flex; align-items:center; gap:8px; font-family:system-ui,sans-serif; font-size:13px; }
+.headerActions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+.resetProgress { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:8px 10px; border:1px solid #a98a50; border-radius:7px; background:rgba(16,28,41,.9); color:#f5efe3; font-family:system-ui,sans-serif; font-size:12px; cursor:pointer; }
+.resetProgress span[aria-hidden="true"] { color:#efd799; font-size:20px; line-height:1; }
+.resetProgress:hover,.resetProgress:focus-visible { border-color:#efd799; background:#28394a; }
 .xpTrack { display:block; width:clamp(74px,15vw,150px); height:6px; border-radius:99px; background:#ffffff42; overflow:hidden; }
 .xpTrack i { display:block; height:100%; width:0; background:linear-gradient(90deg,#9a7a3d,#efd799); transition:width .5s ease; }
 .goldenBook { position:absolute; z-index:5; left:clamp(12px,5vw,72px); bottom:clamp(148px,22vh,210px); width:clamp(100px,12vw,140px); aspect-ratio:1.5/1; padding:0; overflow:hidden; border:1px solid #a17a3c; border-radius:5px 9px 9px 5px; background:#5b351d; box-shadow:0 9px 18px #000a,0 0 14px #e7bd7075; transform:perspective(500px) rotateX(4deg) rotateZ(-7deg); cursor:pointer; }
@@ -72,6 +76,10 @@ button,input { font:inherit; }
 @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; } .pageFlip div,.promotionDialog { animation-duration:.01s; } #officeImage { transition:none; } }
 @media (max-width:600px) {
   .gameHeader { align-items:flex-start; }
+  .headerActions { gap:4px; }
+  .xpBlock { gap:4px; }
+  .xpTrack { width:55px; }
+  .resetProgress { min-height:44px; padding:6px 7px; }
   .quizPanel { bottom:max(8px,env(safe-area-inset-bottom)); width:calc(100% - 16px); max-height:min(62dvh,560px); padding:10px; scrollbar-width:thin; }
   .answers { grid-template-columns:1fr; gap:7px; }
   .answer { min-height:44px; padding:8px 10px; font-size:14px; }
